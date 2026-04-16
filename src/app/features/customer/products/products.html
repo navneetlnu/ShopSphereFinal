@@ -1,0 +1,112 @@
+<app-navbar></app-navbar>
+
+<div class="products-wrapper">
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-bg">
+    <div class="banner-text">
+      <h2>Discover Amazing Products</h2>
+      <p>Shop from thousands of sellers at the best prices</p>
+    </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+
+    <div class="toolbar-left">
+      <h3>All Products
+        <span class="count-badge">{{ filteredProducts.length }}</span>
+      </h3>
+    </div>
+
+    <div class="toolbar-filters">
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input
+          type="text"
+          placeholder="Search products..."
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="applyFilters()"
+        />
+      </div>
+
+      <select class="filter-select"
+        [(ngModel)]="selectedCategory"
+        (ngModelChange)="applyFilters()">
+        <option value="">All Categories</option>
+        <option *ngFor="let cat of categories" [value]="cat.categoryID">
+          {{ cat.name }}
+        </option>
+      </select>
+
+      <select class="filter-select"
+        [(ngModel)]="sortBy"
+        (ngModelChange)="applyFilters()">
+        <option value="default">Sort By</option>
+        <option value="price-low">Price ↑ Low to High</option>
+        <option value="price-high">Price ↓ High to Low</option>
+        <option value="name">Name A-Z</option>
+      </select>
+
+      <button class="clear-btn" (click)="clearFilters()">✕ Clear</button>
+
+    </div>
+
+    <!-- Cart Button -->
+    <button class="cart-fab" (click)="goToCart()">
+      🛒 View Cart
+      <span class="cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+    </button>
+
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner-ring"></div>
+    <p>Loading products...</p>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && filteredProducts.length === 0" class="empty-state">
+    <div class="empty-icon">📦</div>
+    <h3>No products found</h3>
+    <p>Try different search terms or clear filters</p>
+    <button class="clear-btn" (click)="clearFilters()">Clear Filters</button>
+  </div>
+
+  <!-- Grid -->
+  <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
+    <div class="product-card" *ngFor="let product of filteredProducts">
+
+      <div class="card-img">
+        <div class="product-img-placeholder">
+        <div class="card-overlay">
+          <button class="quick-add" (click)="addToCart(product)">
+            {{ cartService.isInCart(product.productID) ? '✅ Added' : '+ Add to Cart' }}
+          </button>
+        </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <p class="card-category">SKU: {{ product.sku }}</p>
+        <h4 class="card-title">{{ product.name }}</h4>
+        <div class="card-bottom">
+          <span class="card-price">₹{{ product.price | number:'1.2-2' }}</span>
+          <button
+            class="btn-add"
+            (click)="addToCart(product)"
+            [class.added]="cartService.isInCart(product.productID)">
+            {{ cartService.isInCart(product.productID) ? '✅' : '🛒' }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+

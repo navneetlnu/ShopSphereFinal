@@ -1,0 +1,114 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Returns & Refunds</h2>
+      <p>Request returns for your orders</p>
+    </div>
+    <button class="add-btn" (click)="toggleForm()">
+      {{ showForm ? '✕ Cancel' : '+ New Return Request' }}
+    </button>
+  </div>
+
+  <!-- Return Form -->
+  <div class="form-card" *ngIf="showForm">
+    <h3>Submit Return Request</h3>
+
+    <div *ngIf="successMessage" class="alert-success">
+      ✅ {{ successMessage }}
+    </div>
+    <div *ngIf="errorMessage" class="alert-error">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="returnForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label>Order ID *</label>
+        <input type="number" class="form-input"
+          formControlName="orderID"
+          placeholder="Enter your Order ID" />
+        <span class="err"
+          *ngIf="returnForm.get('orderID')?.invalid && returnForm.get('orderID')?.touched">
+          Order ID is required
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label>Reason for Return *</label>
+        <textarea class="form-input textarea"
+          formControlName="reason"
+          placeholder="Describe why you want to return this order (min 10 characters)"
+          rows="4"></textarea>
+        <span class="err"
+          *ngIf="returnForm.get('reason')?.invalid && returnForm.get('reason')?.touched">
+          Please provide a reason (min 10 characters)
+        </span>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn"
+          (click)="toggleForm()">Cancel</button>
+        <button type="submit" class="submit-btn"
+          [disabled]="returnForm.invalid || isSubmitting">
+          <span *ngIf="isSubmitting" class="spinner-sm"></span>
+          {{ isSubmitting ? 'Submitting...' : 'Submit Request' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading return requests...</p>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && returns.length === 0" class="empty-state">
+    <div class="empty-icon">↩️</div>
+    <h3>No return requests</h3>
+    <p>Submit a return request if you have an issue with an order</p>
+  </div>
+
+  <!-- Returns List -->
+  <div class="returns-list"
+    *ngIf="!isLoading && returns.length > 0">
+
+    <div class="return-card" *ngFor="let ret of returns">
+
+      <div class="return-header">
+        <div class="return-meta">
+          <span class="return-id">Return #{{ ret.returnID }}</span>
+          <span class="order-ref">Order #{{ ret.orderID }}</span>
+        </div>
+        <span class="status-badge"
+          [style.background]="getStatusColor(ret.status) + '20'"
+          [style.color]="getStatusColor(ret.status)"
+          [style.border]="'1.5px solid ' + getStatusColor(ret.status) + '40'">
+          {{ ret.status }}
+        </span>
+      </div>
+
+      <div class="return-body">
+        <p class="reason-label">Reason:</p>
+        <p class="reason-text">{{ ret.reason }}</p>
+      </div>
+
+      <div class="return-footer">
+        <span class="date-text">
+          📅 {{ ret.requestedDate ?? ret.RequestedDate | date:'dd MMM yyyy' }}
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+

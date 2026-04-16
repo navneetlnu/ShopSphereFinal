@@ -1,0 +1,106 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Inventory Management</h2>
+      <p>Track and update your stock levels</p>
+    </div>
+    <div class="header-stats">
+      <span class="stat-chip">
+        Total: {{ inventories.length }} items
+      </span>
+    </div>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="updateMessage" class="success-toast">
+    ✅ {{ updateMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading inventory...</p>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && inventories.length === 0"
+    class="empty-state">
+    <div>📊</div>
+    <p>No inventory records found</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!isLoading && inventories.length > 0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Inventory ID</th>
+          <th>Product ID</th>
+          <th>Available Qty</th>
+          <th>Reorder Threshold</th>
+          <th>Stock Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inv of inventories">
+          <td class="id-cell">#{{ inv.inventoryID }}</td>
+          <td>Product #{{ inv.productID }}</td>
+
+          <!-- Editing Row -->
+          <td *ngIf="editingId === inv.inventoryID">
+            <input type="number" class="edit-input"
+              [(ngModel)]="editQty" min="0" />
+          </td>
+          <td *ngIf="editingId !== inv.inventoryID">
+            <span class="qty-badge">{{ inv.availableQuantity }}</span>
+          </td>
+
+          <td *ngIf="editingId === inv.inventoryID">
+            <input type="number" class="edit-input"
+              [(ngModel)]="editThreshold" min="0" />
+          </td>
+          <td *ngIf="editingId !== inv.inventoryID">
+            {{ inv.reorderThreshold }}
+          </td>
+
+          <td>
+            <span class="stock-badge"
+              [style.background]="getStockColor(inv) + '20'"
+              [style.color]="getStockColor(inv)"
+              [style.border]="'1px solid ' + getStockColor(inv) + '40'">
+              {{ getStockStatus(inv) }}
+            </span>
+          </td>
+
+          <td>
+            <div class="action-btns"
+              *ngIf="editingId !== inv.inventoryID">
+              <button class="edit-btn"
+                (click)="startEdit(inv)">
+                ✏️ Edit
+              </button>
+            </div>
+            <div class="action-btns"
+              *ngIf="editingId === inv.inventoryID">
+              <button class="save-btn"
+                (click)="saveEdit(inv.inventoryID)">
+                💾 Save
+              </button>
+              <button class="cancel-btn"
+                (click)="cancelEdit()">
+                ✕
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+

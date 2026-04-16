@@ -1,0 +1,137 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>My Products</h2>
+      <p>Manage your product listings</p>
+    </div>
+    <button class="add-btn" (click)="toggleForm()">
+      {{ showAddForm ? '✕ Cancel' : '+ Add Product' }}
+    </button>
+  </div>
+
+  <!-- Add Product Form -->
+  <div class="form-card" *ngIf="showAddForm">
+    <h3>Add New Product</h3>
+
+    <div *ngIf="successMessage" class="alert-success">
+      ✅ {{ successMessage }}
+    </div>
+    <div *ngIf="errorMessage" class="alert-error">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" class="form-input"
+            formControlName="name"
+            placeholder="e.g. Samsung Galaxy S24" />
+          <span class="err"
+            *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+            Name is required
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>SKU *</label>
+          <input type="text" class="form-input"
+            formControlName="sku"
+            placeholder="e.g. SAM-S24-001" />
+          <span class="err"
+            *ngIf="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+            SKU is required
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Category *</label>
+          <select class="form-input" formControlName="categoryID">
+            <option value="">Select category</option>
+            <option *ngFor="let cat of categories"
+              [value]="cat.categoryID">
+              {{ cat.name }}
+            </option>
+          </select>
+          <span class="err"
+            *ngIf="productForm.get('categoryID')?.invalid && productForm.get('categoryID')?.touched">
+            Category is required
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" class="form-input"
+            formControlName="price"
+            placeholder="e.g. 29999" />
+          <span class="err"
+            *ngIf="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+            Valid price is required
+          </span>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn"
+          (click)="toggleForm()">Cancel</button>
+        <button type="submit" class="submit-btn"
+          [disabled]="productForm.invalid || isSubmitting">
+          <span *ngIf="isSubmitting" class="spinner-sm"></span>
+          {{ isSubmitting ? 'Adding...' : 'Add Product' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading products...</p>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && products.length === 0" class="empty-state">
+    <div class="empty-icon">📦</div>
+    <h3>No products yet</h3>
+    <p>Click "Add Product" to list your first product</p>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid"
+    *ngIf="!isLoading && products.length > 0">
+
+    <div class="product-card" *ngFor="let product of products">
+
+      <div class="card-img">
+        <div class="product-img-placeholder">📦</div>
+        <span class="status-pill"
+          [class.inactive]="product.status !== 'Active'">
+          {{ product.status }}
+        </span>
+      </div>
+
+      <div class="card-body">
+        <p class="sku-text">SKU: {{ product.sku }}</p>
+        <h4>{{ product.name }}</h4>
+        <div class="price-row">
+          <span class="price">
+            ₹{{ product.price | number:'1.2-2' }}
+          </span>
+          <span class="category-id">
+            Cat #{{ product.categoryID }}
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+

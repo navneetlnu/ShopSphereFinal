@@ -1,0 +1,90 @@
+<nav class="navbar-main">
+
+  <!-- Left: Brand -->
+  <div class="nav-brand">
+    <span class="brand-icon">🌀</span>
+    <span class="brand-name">ShopSphere</span>
+  </div>
+
+  <!-- Center: Nav Links -->
+  <div class="nav-links">
+    <a *ngFor="let link of navLinks"
+       [routerLink]="link.path"
+       routerLinkActive="active"
+       class="nav-link">
+      {{ link.label }}
+    </a>
+  </div>
+
+  <!-- Right: Search (customer only) + Notifications + User -->
+  <div class="nav-right">
+
+    <!-- Search bar (Customer only) -->
+    <div class="search-bar" *ngIf="isCustomer">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Search products..."
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        class="search-input"
+      />
+    </div>
+
+    <!-- Notification Bell -->
+    <div class="notif-wrapper">
+      <button class="notif-btn" (click)="toggleNotifications()">
+        🔔
+        <span class="notif-badge" *ngIf="unreadCount > 0">
+          {{ unreadCount > 9 ? '9+' : unreadCount }}
+        </span>
+      </button>
+
+      <!-- Notification Dropdown -->
+      <div class="notif-dropdown" *ngIf="showNotifications">
+        <div class="notif-header">
+          <span class="notif-title">Notifications</span>
+          <button class="mark-all-btn" (click)="markAllRead()" *ngIf="unreadCount > 0">
+            Mark all read
+          </button>
+        </div>
+
+        <div class="notif-list" *ngIf="notifications.length > 0">
+          <div
+            class="notif-item"
+            *ngFor="let notif of notifications"
+            [class.unread]="!notif.isRead"
+            (click)="markAsRead(notif, $event)">
+            <span class="notif-item-icon">{{ getNotifIcon(notif.type) }}</span>
+            <div class="notif-item-body">
+              <p class="notif-msg">{{ notif.message }}</p>
+              <span class="notif-time">{{ getTimeAgo(notif.createdDate) }}</span>
+            </div>
+            <span class="unread-dot" *ngIf="!notif.isRead"></span>
+          </div>
+        </div>
+
+        <div class="notif-empty" *ngIf="notifications.length === 0">
+          <span>🔕</span>
+          <p>No notifications yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Avatar + Info -->
+    <div class="user-info">
+      <div class="user-avatar">{{ userInitial }}</div>
+      <div class="user-details">
+        <span class="user-name">{{ userName }}</span>
+        <span class="user-role">{{ role | titlecase }}</span>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <button class="logout-btn" (click)="logout()">
+      <span>⏻</span>
+    </button>
+
+  </div>
+</nav>
+

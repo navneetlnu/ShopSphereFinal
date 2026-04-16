@@ -1,0 +1,96 @@
+<app-navbar></app-navbar>
+ 
+<div class="page-wrapper">
+ 
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Category Management</h2>
+      <p>Create categories that sellers can use for their products</p>
+    </div>
+    <div class="header-right">
+      <span class="total-badge">{{ categories.length }} Categories</span>
+      <button class="add-btn" (click)="toggleForm()">
+        {{ showForm ? '✕ Cancel' : '+ Add Category' }}
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Add Category Form -->
+  <div class="form-card" *ngIf="showForm">
+    <h3>➕ New Category</h3>
+ 
+    <div *ngIf="successMessage" class="alert-success">
+      ✅ {{ successMessage }}
+    </div>
+    <div *ngIf="errorMessage" class="alert-error">
+      ⚠️ {{ errorMessage }}
+    </div>
+ 
+    <div class="form-group">
+      <label>Category Name <span class="required">*</span></label>
+      <input
+        type="text"
+        class="form-input"
+        [(ngModel)]="newName"
+        placeholder="e.g. Electronics, Fashion, Home & Kitchen"
+        (keyup.enter)="addCategory()"
+      />
+      <span class="hint">This will appear in seller's category dropdown when adding products</span>
+    </div>
+ 
+    <div class="form-actions">
+      <button class="cancel-btn" (click)="toggleForm()">Cancel</button>
+      <button
+        class="submit-btn"
+        (click)="addCategory()"
+        [disabled]="isSubmitting || !newName.trim()">
+        <span *ngIf="isSubmitting" class="spinner-sm"></span>
+        {{ isSubmitting ? 'Adding...' : '+ Add Category' }}
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading categories...</p>
+  </div>
+ 
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && categories.length === 0" class="empty-state">
+    <div class="empty-icon">🗂️</div>
+    <h3>No categories yet</h3>
+    <p>Add your first category so sellers can list their products</p>
+    <button class="add-btn" (click)="toggleForm()">
+      + Add First Category
+    </button>
+  </div>
+ 
+  <!-- Categories Grid -->
+  <div class="categories-grid"
+    *ngIf="!isLoading && categories.length > 0">
+ 
+    <div class="category-card"
+      *ngFor="let cat of categories">
+ 
+      <div class="cat-left">
+        <div class="cat-icon">🏷️</div>
+        <div class="cat-info">
+          <h4>{{ cat.name }}</h4>
+          <span class="cat-id">ID: #{{ cat.categoryID }}</span>
+        </div>
+      </div>
+ 
+      <button
+        class="delete-btn"
+        (click)="deleteCategory(cat.categoryID, cat.name)"
+        title="Delete category">
+        🗑️ Delete
+      </button>
+ 
+    </div>
+ 
+  </div>
+ 
+</div>

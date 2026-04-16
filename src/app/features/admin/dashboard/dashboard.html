@@ -1,0 +1,123 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-wrapper">
+  <div class="container-fluid px-4 py-4">
+
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+      <div>
+        <h2 class="page-title">Admin Dashboard</h2>
+        <p class="page-subtitle">Welcome back, {{ authService.getName() }}! Here's your marketplace overview.</p>
+      </div>
+      <div class="header-badge">⚙️ Admin Panel</div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2 text-muted">Loading dashboard...</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div *ngIf="!isLoading && summary" class="row g-4 mb-4">
+
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card stat-blue">
+          <div class="stat-icon">📦</div>
+          <div class="stat-value">{{ summary.totalOrders }}</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+      </div>
+
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card stat-green">
+          <div class="stat-icon">🏪</div>
+          <div class="stat-value">{{ summary.totalSellers }}</div>
+          <div class="stat-label">Total Sellers</div>
+        </div>
+      </div>
+
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card stat-purple">
+          <div class="stat-icon">🛍️</div>
+          <div class="stat-value">{{ summary.totalProducts }}</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+      </div>
+
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card stat-orange">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value">₹{{ summary.totalRevenue | number:'1.0-0' }}</div>
+          <div class="stat-label">Total Revenue</div>
+        </div>
+      </div>
+
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card stat-red">
+          <div class="stat-icon">↩️</div>
+          <div class="stat-value">{{ summary.pendingReturns }}</div>
+          <div class="stat-label">Pending Returns</div>
+        </div>
+      </div>
+
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card stat-yellow">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-value">{{ summary.openDisputes }}</div>
+          <div class="stat-label">Open Disputes</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4">
+      <div class="col-12">
+        <h5 class="section-title">Quick Actions</h5>
+      </div>
+
+      <div class="col-md-3">
+        <a routerLink="/admin/users" class="action-card">
+          <div class="action-icon bg-blue">👥</div>
+          <div>
+            <div class="action-title">Manage Users</div>
+            <div class="action-desc">View and manage all users</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <a routerLink="/admin/sellers" class="action-card">
+          <div class="action-icon bg-green">🏪</div>
+          <div>
+            <div class="action-title">Manage Sellers</div>
+            <div class="action-desc">Approve or suspend sellers</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <div class="action-card">
+          <div class="action-icon bg-purple">📊</div>
+          <div>
+            <div class="action-title">Analytics</div>
+            <div class="action-desc">View reports and metrics</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="action-card">
+          <div class="action-icon bg-orange">🔔</div>
+          <div>
+            <div class="action-title">Notifications</div>
+            <div class="action-desc">Send system alerts</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,137 @@
+<div class="register-wrapper">
+
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="brand-content">
+      <h1>🌀 ShopSphere</h1>
+      <p>Join thousands of buyers and sellers</p>
+      <div class="features">
+        <div class="feature-item">🏪 Become a Seller Today</div>
+        <div class="feature-item">🛍️ Shop 10,000+ Products</div>
+        <div class="feature-item">💰 Best Prices Guaranteed</div>
+        <div class="feature-item">🔒 100% Secure Platform</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="form-container">
+
+      <div class="form-header">
+        <h2>Create Account</h2>
+        <p>Fill in the details to get started</p>
+      </div>
+
+      <div *ngIf="successMessage" class="alert-success">
+        ✅ {{ successMessage }}
+      </div>
+
+      <div *ngIf="errorMessage" class="alert-error">
+        ⚠️ {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+        <!-- Name + Phone -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              type="text"
+              class="form-input"
+              [class.input-error]="name?.invalid && name?.touched"
+              formControlName="name"
+              placeholder="John Doe"
+            />
+            <span class="error-msg" *ngIf="name?.invalid && name?.touched">
+              <span *ngIf="name?.errors?.['required']">Required</span>
+              <span *ngIf="name?.errors?.['minlength']">Min 2 chars</span>
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input
+              type="text"
+              class="form-input"
+              [class.input-error]="phone?.invalid && phone?.touched"
+              formControlName="phone"
+              placeholder="9876543210"
+            />
+            <span class="error-msg" *ngIf="phone?.invalid && phone?.touched">
+              <span *ngIf="phone?.errors?.['required']">Required</span>
+              <span *ngIf="phone?.errors?.['minlength']">Min 10 digits</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            class="form-input"
+            [class.input-error]="email?.invalid && email?.touched"
+            formControlName="email"
+            placeholder="you@example.com"
+          />
+          <span class="error-msg" *ngIf="email?.invalid && email?.touched">
+            <span *ngIf="email?.errors?.['required']">Required</span>
+            <span *ngIf="email?.errors?.['email']">Invalid email</span>
+          </span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label>Password</label>
+          <input
+            type="password"
+            class="form-input"
+            [class.input-error]="password?.invalid && password?.touched"
+            formControlName="password"
+            placeholder="Min 6 characters"
+          />
+          <span class="error-msg" *ngIf="password?.invalid && password?.touched">
+            <span *ngIf="password?.errors?.['required']">Required</span>
+            <span *ngIf="password?.errors?.['minlength']">Min 6 characters</span>
+          </span>
+        </div>
+
+        <!-- Role -->
+        <div class="form-group">
+          <label>I want to join as...</label>
+          <div class="role-grid">
+            <div
+              *ngFor="let r of roles"
+              class="role-card"
+              [class.selected]="role?.value === r"
+              (click)="registerForm.get('role')?.setValue(r)">
+              <span class="role-icon">{{ getRoleIcon(r) }}</span>
+              <span class="role-name">{{ r }}</span>
+            </div>
+          </div>
+          <span class="error-msg" *ngIf="role?.invalid && role?.touched">
+            Please select a role
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isLoading || registerForm.invalid">
+          <span *ngIf="isLoading" class="spinner"></span>
+          {{ isLoading ? 'Creating account...' : 'Create Account →' }}
+        </button>
+
+      </form>
+
+      <div class="form-footer">
+        Already have an account?
+        <a routerLink="/login">Sign in here</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

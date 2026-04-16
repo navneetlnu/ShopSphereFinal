@@ -1,0 +1,80 @@
+<div class="login-wrapper">
+
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="brand-content">
+      <h1>🌀 ShopSphere</h1>
+      <p>Your trusted multi-vendor marketplace</p>
+      <div class="features">
+        <div class="feature-item">✅ 10,000+ Products</div>
+        <div class="feature-item">🚚 Fast Delivery</div>
+        <div class="feature-item">🔒 Secure Payments</div>
+        <div class="feature-item">↩️ Easy Returns</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="form-container">
+
+      <div class="form-header">
+        <h2>Welcome Back!</h2>
+        <p>Sign in to continue to ShopSphere</p>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert-error">
+        ⚠️ {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            class="form-input"
+            [class.input-error]="email?.invalid && email?.touched"
+            formControlName="email"
+            placeholder="you@example.com"
+          />
+          <span class="error-msg" *ngIf="email?.invalid && email?.touched">
+            <span *ngIf="email?.errors?.['required']">Email is required</span>
+            <span *ngIf="email?.errors?.['email']">Enter a valid email</span>
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input
+            type="password"
+            class="form-input"
+            [class.input-error]="password?.invalid && password?.touched"
+            formControlName="password"
+            placeholder="Enter your password"
+          />
+          <span class="error-msg" *ngIf="password?.invalid && password?.touched">
+            <span *ngIf="password?.errors?.['required']">Password is required</span>
+            <span *ngIf="password?.errors?.['minlength']">Min 6 characters</span>
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isLoading || loginForm.invalid">
+          <span *ngIf="isLoading" class="spinner"></span>
+          {{ isLoading ? 'Signing in...' : 'Sign In →' }}
+        </button>
+
+      </form>
+
+      <div class="form-footer">
+        Don't have an account?
+        <a routerLink="/register">Create one here</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

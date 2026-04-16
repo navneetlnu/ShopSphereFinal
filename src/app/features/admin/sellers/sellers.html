@@ -1,0 +1,121 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Seller Management</h2>
+      <p>Approve, suspend or monitor sellers</p>
+    </div>
+    <div class="header-stats">
+      <span class="stat-pill approved">
+        ✅ Approved: {{ getCount('Approved') }}
+      </span>
+      <span class="stat-pill pending">
+        ⏳ Pending: {{ getCount('Pending') }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input
+        type="text"
+        placeholder="Search by store name..."
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="applyFilter()"
+      />
+    </div>
+
+    <select class="filter-select"
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="applyFilter()">
+      <option value="">All Status</option>
+      <option value="Pending">Pending</option>
+      <option value="Approved">Approved</option>
+      <option value="Suspended">Suspended</option>
+    </select>
+
+    <button class="clear-btn" (click)="clearFilter()">✕ Clear</button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading sellers...</p>
+  </div>
+
+  <!-- Cards Grid -->
+  <div class="sellers-grid" *ngIf="!isLoading">
+
+    <div *ngIf="filteredSellers.length === 0" class="empty-state">
+      <div>🏪</div>
+      <p>No sellers found</p>
+    </div>
+
+    <div class="seller-card"
+      *ngFor="let seller of filteredSellers">
+
+      <!-- Card Header -->
+      <div class="seller-card-header">
+        <div class="store-avatar">
+          {{ seller.storeName?.charAt(0)?.toUpperCase() }}
+        </div>
+        <div class="store-info">
+          <h4>{{ seller.storeName }}</h4>
+          <p>Seller ID: #{{ seller.sellerID }}</p>
+        </div>
+        <span class="status-badge"
+          [style.background]="getStatusColor(seller.complianceStatus) + '20'"
+          [style.color]="getStatusColor(seller.complianceStatus)"
+          [style.border]="'1.5px solid ' + getStatusColor(seller.complianceStatus) + '40'">
+          {{ seller.complianceStatus }}
+        </span>
+      </div>
+
+      <!-- Card Body -->
+      <div class="seller-card-body">
+        <div class="info-row">
+          <span>User ID</span>
+          <span>#{{ seller.userID }}</span>
+        </div>
+        <div class="info-row">
+          <span>Status</span>
+          <span [style.color]="getStatusColor(seller.complianceStatus)">
+            {{ seller.complianceStatus }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="seller-card-footer">
+        <button
+          class="action-btn approve"
+          (click)="updateStatus(seller.sellerID, 'Approved')"
+          [disabled]="seller.complianceStatus === 'Approved'">
+          ✅ Approve
+        </button>
+        <button
+          class="action-btn suspend"
+          (click)="updateStatus(seller.sellerID, 'Suspended')"
+          [disabled]="seller.complianceStatus === 'Suspended'">
+          🚫 Suspend
+        </button>
+        <button
+          class="action-btn pending-btn"
+          (click)="updateStatus(seller.sellerID, 'Pending')"
+          [disabled]="seller.complianceStatus === 'Pending'">
+          ⏳ Pending
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+

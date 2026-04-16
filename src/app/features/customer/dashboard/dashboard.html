@@ -1,0 +1,113 @@
+<app-navbar></app-navbar>
+ 
+<div class="dashboard-wrapper">
+  <div class="container-fluid px-4 py-4">
+ 
+    <!-- Welcome Banner -->
+    <div class="welcome-banner mb-4">
+      <div class="welcome-text">
+        <h2>Welcome back, {{ authService.getName() }}! 👋</h2>
+        <p>Discover amazing products from top sellers</p>
+      </div>
+      <a routerLink="/customer/products" class="btn-shop">
+        🛍️ Start Shopping
+      </a>
+    </div>
+ 
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <a routerLink="/customer/orders" class="mini-stat">
+          <span class="mini-icon">📦</span>
+          <div>
+            <div class="mini-value">My Orders</div>
+            <div class="mini-label">Track deliveries</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-3">
+        <a routerLink="/customer/returns" class="mini-stat">
+          <span class="mini-icon">↩️</span>
+          <div>
+            <div class="mini-value">Returns</div>
+            <div class="mini-label">Manage returns</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-3">
+        <div class="mini-stat">
+          <span class="mini-icon">🔔</span>
+          <div>
+            <div class="mini-value">{{ notifications.length }}</div>
+            <div class="mini-label">Notifications</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="mini-stat">
+          <span class="mini-icon">❤️</span>
+          <div>
+            <div class="mini-value">Wishlist</div>
+            <div class="mini-label">Saved items</div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="row g-4">
+ 
+      <!-- Categories -->
+      <div class="col-md-8">
+        <div class="section-card">
+          <h5 class="section-head">Browse Categories</h5>
+          <div class="category-grid">
+            <a routerLink="/customer/products" class="category-item">
+              <span>📱</span><span>Electronics</span>
+            </a>
+            <a routerLink="/customer/products" class="category-item">
+              <span>👕</span><span>Fashion</span>
+            </a>
+            <a routerLink="/customer/products" class="category-item">
+              <span>🏠</span><span>Home</span>
+            </a>
+            <a routerLink="/customer/products" class="category-item">
+              <span>📚</span><span>Books</span>
+            </a>
+            <a routerLink="/customer/products" class="category-item">
+              <span>🎮</span><span>Gaming</span>
+            </a>
+            <a routerLink="/customer/products" class="category-item">
+              <span>💄</span><span>Beauty</span>
+            </a>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Notifications -->
+<div class="col-md-4">
+  <div class="section-card">
+    <h5 class="section-head">Notifications</h5>
+ 
+    <div *ngIf="notifications.length === 0"
+         class="empty-state">
+      🔔 No notifications yet
+    </div>
+ 
+    <ng-container *ngFor="let n of notifications">
+      <div class="notif-item">
+        <div class="notif-dot"
+             [class.unread]="n.status === 'Unread'">
+        </div>
+        <div>
+          <div class="notif-msg">{{ n.message }}</div>
+          <div class="notif-time">{{ n.category }}</div>
+        </div>
+      </div>
+    </ng-container>
+ 
+  </div>
+</div>
+ 
+    </div>
+  </div>
+</div>

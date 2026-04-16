@@ -1,0 +1,295 @@
+<app-navbar></app-navbar>
+ 
+<div class="ops-wrapper">
+ 
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Operations Dashboard</h2>
+      <p>Monitor marketplace health, {{ authService.getName() }}</p>
+    </div>
+    <span class="header-badge">📊 Ops Panel</span>
+  </div>
+ 
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab === 'summary'"
+      (click)="switchTab('summary')">📊 Summary</button>
+    <button class="tab-btn" [class.active]="activeTab === 'orders'"
+      (click)="switchTab('orders')">📋 Orders</button>
+    <button class="tab-btn" [class.active]="activeTab === 'returns'"
+      (click)="switchTab('returns')">↩️ Returns</button>
+    <button class="tab-btn" [class.active]="activeTab === 'disputes'"
+      (click)="switchTab('disputes')">⚠️ Disputes</button>
+  </div>
+ 
+  <!-- ===== SUMMARY TAB ===== -->
+  <div *ngIf="activeTab === 'summary'">
+ 
+    <div *ngIf="isLoadingSummary" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading summary...</p>
+    </div>
+ 
+    <div *ngIf="!isLoadingSummary && summary" class="summary-grid">
+ 
+      <!-- Orders Section -->
+      <div class="summary-section">
+        <h3>📋 Orders Overview</h3>
+        <div class="summary-cards">
+          <div class="s-card blue">
+            <div class="s-val">{{ summary.totalOrders }}</div>
+            <div class="s-lbl">Total Orders</div>
+          </div>
+          <div class="s-card yellow">
+            <div class="s-val">{{ summary.placedOrders }}</div>
+            <div class="s-lbl">Placed</div>
+          </div>
+          <div class="s-card purple">
+            <div class="s-val">{{ summary.shippedOrders }}</div>
+            <div class="s-lbl">Shipped</div>
+          </div>
+          <div class="s-card green">
+            <div class="s-val">{{ summary.deliveredOrders }}</div>
+            <div class="s-lbl">Delivered</div>
+          </div>
+          <div class="s-card red">
+            <div class="s-val">{{ summary.cancelledOrders }}</div>
+            <div class="s-lbl">Cancelled</div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Revenue -->
+      <div class="summary-section">
+        <h3>💰 Revenue</h3>
+        <div class="revenue-card">
+          <span class="rev-label">Total Revenue (Delivered Orders)</span>
+          <span class="rev-value">
+            ₹{{ summary.totalRevenue | number:'1.0-0' }}
+          </span>
+        </div>
+      </div>
+ 
+      <!-- Returns & Disputes -->
+      <div class="summary-section">
+        <h3>↩️ Returns & ⚠️ Disputes</h3>
+        <div class="summary-cards">
+          <div class="s-card yellow">
+            <div class="s-val">{{ summary.pendingReturns }}</div>
+            <div class="s-lbl">Pending Returns</div>
+          </div>
+          <div class="s-card green">
+            <div class="s-val">{{ summary.approvedReturns }}</div>
+            <div class="s-lbl">Approved Returns</div>
+          </div>
+          <div class="s-card red">
+            <div class="s-val">{{ summary.openDisputes }}</div>
+            <div class="s-lbl">Open Disputes</div>
+          </div>
+          <div class="s-card green">
+            <div class="s-val">{{ summary.resolvedDisputes }}</div>
+            <div class="s-lbl">Resolved Disputes</div>
+          </div>
+        </div>
+      </div>
+ 
+    </div>
+ 
+    <div *ngIf="!isLoadingSummary && !summary" class="empty-state">
+      <div>📊</div>
+      <h3>Summary not available</h3>
+      <p>Backend may not have data yet</p>
+    </div>
+ 
+  </div>
+ 
+  <!-- ===== ORDERS TAB ===== -->
+  <div *ngIf="activeTab === 'orders'">
+ 
+    <div class="filter-bar">
+      <select class="filter-select" [(ngModel)]="orderStatusFilter"
+        (ngModelChange)="filterOrders()">
+        <option value="">All Orders</option>
+        <option value="Placed">Placed</option>
+        <option value="Confirmed">Confirmed</option>
+        <option value="Packed">Packed</option>
+        <option value="Shipped">Shipped</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+      <span class="result-count">{{ orders.length }} orders</span>
+    </div>
+ 
+    <div *ngIf="isLoadingOrders" class="loading-state">
+      <div class="spinner"></div><p>Loading orders...</p>
+    </div>
+ 
+    <div *ngIf="!isLoadingOrders && orders.length === 0" class="empty-state">
+      <div>📋</div><h3>No orders found</h3>
+    </div>
+ 
+    <div class="table-card" *ngIf="!isLoadingOrders && orders.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#Order ID</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of orders">
+            <td class="id-cell">#{{ o.orderID }}</td>
+            <td>User #{{ o.customerID }}</td>
+            <td>{{ o.orderDate | date:'dd MMM yyyy' }}</td>
+            <td class="amount-cell">₹{{ o.totalAmount | number:'1.2-2' }}</td>
+            <td>
+              <span class="status-badge"
+                [style.color]="getOrderStatusColor(o.status)"
+                [style.background]="getOrderStatusBg(o.status)">
+                {{ o.status }}
+              </span>
+            </td>
+            <td>
+              <select class="mini-select"
+                (change)="updateOrderStatus(o.orderID, $any($event.target).value)"
+                [value]="o.status">
+                <option value="Placed">Placed</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Packed">Packed</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+ 
+  </div>
+ 
+  <!-- ===== RETURNS TAB ===== -->
+  <div *ngIf="activeTab === 'returns'">
+ 
+    <div *ngIf="isLoadingReturns" class="loading-state">
+      <div class="spinner"></div><p>Loading returns...</p>
+    </div>
+ 
+    <div *ngIf="!isLoadingReturns && returns.length === 0" class="empty-state">
+      <div>↩️</div><h3>No return requests</h3>
+    </div>
+ 
+    <div class="table-card" *ngIf="!isLoadingReturns && returns.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#Return ID</th>
+            <th>Order ID</th>
+            <th>Reason</th>
+            <th>Requested Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of returns">
+            <td class="id-cell">#{{ r.returnID }}</td>
+            <td>Order #{{ r.orderID }}</td>
+            <td class="reason-cell">{{ r.reason }}</td>
+            <td>{{ r.requestedDate | date:'dd MMM yyyy' }}</td>
+            <td>
+              <span class="status-badge"
+                [style.color]="getReturnStatusColor(r.status)"
+                [style.background]="getReturnStatusColor(r.status) + '20'">
+                {{ r.status }}
+              </span>
+            </td>
+            <td>
+              <div class="action-group" *ngIf="r.status === 'Pending'">
+                <button class="approve-btn"
+                  (click)="updateReturnStatus(r.returnID, 'Approved')"
+                  [disabled]="updatingReturnId === r.returnID">
+                  ✅ Approve
+                </button>
+                <button class="reject-btn"
+                  (click)="updateReturnStatus(r.returnID, 'Rejected')"
+                  [disabled]="updatingReturnId === r.returnID">
+                  ❌ Reject
+                </button>
+              </div>
+              <span *ngIf="r.status !== 'Pending'"
+                class="done-label">{{ r.status }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+ 
+  </div>
+ 
+  <!-- ===== DISPUTES TAB ===== -->
+  <div *ngIf="activeTab === 'disputes'">
+ 
+    <div *ngIf="isLoadingDisputes" class="loading-state">
+      <div class="spinner"></div><p>Loading disputes...</p>
+    </div>
+ 
+    <div *ngIf="!isLoadingDisputes && disputes.length === 0" class="empty-state">
+      <div>⚠️</div><h3>No disputes found</h3>
+    </div>
+ 
+    <div class="table-card"
+      *ngIf="!isLoadingDisputes && disputes.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#Dispute ID</th>
+            <th>Order ID</th>
+            <th>Raised By</th>
+            <th>Issue</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of disputes">
+            <td class="id-cell">#{{ d.disputeID }}</td>
+            <td>Order #{{ d.orderID }}</td>
+            <td>{{ d.raisedBy }}</td>
+            <td class="reason-cell">{{ d.issue }}</td>
+            <td>
+              <span class="status-badge"
+                [style.color]="getDisputeStatusColor(d.status)"
+                [style.background]="getDisputeStatusColor(d.status) + '20'">
+                {{ d.status }}
+              </span>
+            </td>
+            <td>
+              <div class="action-group" *ngIf="d.status === 'Open'">
+                <button class="approve-btn"
+                  (click)="updateDisputeStatus(d.disputeID, 'Resolved')"
+                  [disabled]="updatingDisputeId === d.disputeID">
+                  ✅ Resolve
+                </button>
+                <button class="reject-btn"
+                  (click)="updateDisputeStatus(d.disputeID, 'Closed')"
+                  [disabled]="updatingDisputeId === d.disputeID">
+                  🔒 Close
+                </button>
+              </div>
+              <span *ngIf="d.status !== 'Open'"
+                class="done-label">{{ d.status }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+ 
+  </div>
+ 
+</div>

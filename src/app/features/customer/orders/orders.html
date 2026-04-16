@@ -1,0 +1,373 @@
+<app-navbar></app-navbar>
+
+<div class="orders-wrapper">
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab === 'cart'" (click)="switchTab('cart')">
+      🛒 My Cart
+      <span class="tab-badge" *ngIf="cartItems.length > 0">{{ cartItems.length }}</span>
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'history'" (click)="switchTab('history')">
+      📦 Order History
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'track'" (click)="switchTab('track')" *ngIf="trackingOrder">
+      🔍 Track Order
+    </button>
+  </div>
+
+  <!-- =================== CART TAB =================== -->
+  <div *ngIf="activeTab === 'cart'">
+
+    <!-- Empty Cart -->
+    <div class="empty-state" *ngIf="cartItems.length === 0">
+      <div class="empty-icon">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p>Browse products and add items to your cart</p>
+      <a routerLink="/customer/products" class="browse-btn">Browse Products</a>
+    </div>
+
+    <!-- Cart Content -->
+    <div class="cart-layout" *ngIf="cartItems.length > 0">
+
+      <!-- Cart Items -->
+      <div class="cart-items-section">
+        <div class="section-header">
+          <h3>Cart Items <span class="item-count">{{ cartItems.length }} items</span></h3>
+        </div>
+
+        <div class="cart-item" *ngFor="let item of cartItems">
+          <div class="item-img">🛍️</div>
+          <div class="item-info">
+            <h4 class="item-name">{{ item.name }}</h4>
+            <p class="item-sku">SKU: {{ item.sku }}</p>
+            <p class="item-price">₹{{ item.price | number:'1.2-2' }}</p>
+          </div>
+          <div class="item-qty">
+            <button class="qty-btn" (click)="updateQty(item.productID, item.quantity - 1)">−</button>
+            <span class="qty-val">{{ item.quantity }}</span>
+            <button class="qty-btn" (click)="updateQty(item.productID, item.quantity + 1)">+</button>
+          </div>
+          <div class="item-total">₹{{ (item.price * item.quantity) | number:'1.2-2' }}</div>
+          <button class="remove-btn" (click)="removeItem(item.productID)" title="Remove">🗑️</button>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary-card">
+        <h3 class="summary-title">Order Summary</h3>
+
+        <div class="summary-row">
+          <span>Subtotal ({{ cartItems.length }} items)</span>
+          <span>₹{{ subtotal | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery Fee</span>
+          <span [class.free]="deliveryFee === 0">
+            {{ deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee }}
+          </span>
+        </div>
+
+        <div class="free-delivery-hint" *ngIf="subtotal < 500">
+          🎉 Add ₹{{ 500 - subtotal | number:'1.0-0' }} more for FREE delivery!
+        </div>
+        <div class="free-delivery-hint success" *ngIf="subtotal >= 500">
+          ✅ You've unlocked FREE delivery!
+        </div>
+
+        <hr />
+
+        <div class="summary-total">
+          <span>Grand Total</span>
+          <span>₹{{ grandTotal | number:'1.2-2' }}</span>
+        </div>
+
+        <button
+          class="place-order-btn"
+          (click)="placeOrder()"
+          [disabled]="isPlacingOrder || cartItems.length === 0">
+          <span *ngIf="isPlacingOrder" class="spinner"></span>
+          {{ isPlacingOrder ? 'Processing...' : '✅ Proceed to Payment' }}
+        </button>
+
+        <p class="secure-note">🔒 100% Secure Checkout</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== ORDER HISTORY TAB =================== -->
+  <div *ngIf="activeTab === 'history'" class="history-section">
+
+    <div class="loading-state" *ngIf="isLoadingOrders">
+      <div class="spinner-ring"></div>
+      <p>Loading your orders...</p>
+    </div>
+
+    <div class="empty-state" *ngIf="!isLoadingOrders && orders.length === 0">
+      <div class="empty-icon">📦</div>
+      <h3>No orders yet</h3>
+      <p>Your order history will appear here after you place an order</p>
+    </div>
+
+    <div class="orders-list" *ngIf="!isLoadingOrders && orders.length > 0">
+      <div class="order-card" *ngFor="let order of orders">
+
+        <!-- Order Header -->
+        <div class="order-header">
+          <div class="order-meta">
+            <span class="order-id">Order #{{ order.orderID }}</span>
+            <span class="order-date">{{ order.orderDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+          <div class="order-header-right">
+            <span class="order-status"
+              [style.color]="getStatusColor(order.status)"
+              [style.background]="getStatusBg(order.status)">
+              {{ order.status }}
+            </span>
+            <button class="track-btn" (click)="trackOrder(order)">
+              🔍 Track
+            </button>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="order-items-list" *ngIf="order.orderItems?.length > 0">
+          <div class="order-item-row" *ngFor="let item of order.orderItems">
+            <div class="order-item-img">📦</div>
+            <div class="order-item-info">
+              <span>{{ item.productName || 'Product #' + item.productID }}</span>
+              <span class="qty-label">Qty: {{ item.quantity }} × ₹{{ item.unitPrice | number:'1.2-2' }}</span>
+            </div>
+            <span class="item-total">₹{{ (item.quantity * item.unitPrice) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <!-- Order Footer -->
+        <div class="order-footer">
+          <div class="order-total">
+            Total: <strong>₹{{ order.totalAmount | number:'1.2-2' }}</strong>
+          </div>
+          <div class="mini-tracker">
+            <ng-container *ngFor="let step of getTrackingSteps(order); let i = index">
+              <div class="mini-step" [class.done]="step.done" [class.active]="step.active">
+                <span class="mini-dot"></span>
+                <span class="mini-label">{{ step.label }}</span>
+              </div>
+              <div class="mini-line" [class.done]="step.done" *ngIf="i < 5"></div>
+            </ng-container>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== TRACK ORDER TAB =================== -->
+  <div *ngIf="activeTab === 'track' && trackingOrder" class="tracking-section">
+
+    <div class="tracking-header">
+      <button class="back-btn" (click)="backToHistory()">← Back to Orders</button>
+      <h2>Track Order #{{ trackingOrder.orderID }}</h2>
+    </div>
+
+    <div class="tracking-layout">
+
+      <!-- Timeline -->
+      <div class="tracking-card">
+        <h3>Delivery Timeline</h3>
+
+        <div class="timeline">
+          <div class="timeline-item"
+            *ngFor="let step of trackingSteps; let i = index"
+            [class.done]="step.done"
+            [class.active]="step.active"
+            [class.cancelled]="step.cancelled">
+
+            <div class="timeline-left">
+              <div class="timeline-icon">{{ step.icon }}</div>
+              <div class="timeline-line" *ngIf="i < trackingSteps.length - 1"></div>
+            </div>
+
+            <div class="timeline-content">
+              <h4 class="timeline-label">{{ step.label }}</h4>
+              <p class="timeline-status">
+                <ng-container *ngIf="step.done">✅ Completed</ng-container>
+                <ng-container *ngIf="step.active">⏳ In Progress</ng-container>
+                <ng-container *ngIf="!step.done && !step.active && !step.cancelled">⬜ Pending</ng-container>
+                <ng-container *ngIf="step.cancelled">❌ Cancelled</ng-container>
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Info -->
+      <div class="tracking-info-card">
+        <h3>Order Details</h3>
+
+        <div class="info-row">
+          <span class="info-label">Order ID</span>
+          <span class="info-val">#{{ trackingOrder.orderID }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <span class="info-val status-pill"
+            [style.color]="getStatusColor(trackingOrder.status)"
+            [style.background]="getStatusBg(trackingOrder.status)">
+            {{ trackingOrder.status }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Order Date</span>
+          <span class="info-val">{{ trackingOrder.orderDate | date:'dd MMM yyyy' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Est. Delivery</span>
+          <span class="info-val est-delivery">{{ getEstimatedDelivery(trackingOrder) }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Total Amount</span>
+          <span class="info-val amount-val">₹{{ trackingOrder.totalAmount | number:'1.2-2' }}</span>
+        </div>
+
+        <!-- Shipment info if loaded -->
+        <div *ngIf="shipmentDetails && !isLoadingTracking">
+          <hr />
+          <div class="info-row">
+            <span class="info-label">Carrier</span>
+            <span class="info-val">{{ shipmentDetails.carrier || 'ShopSphere Logistics' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Tracking #</span>
+            <span class="info-val tracking-num">{{ shipmentDetails.trackingNumber || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="loading-state small" *ngIf="isLoadingTracking">
+          <div class="spinner-ring"></div>
+          <p>Loading shipment info...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =================== PAYMENT MODAL =================== -->
+<div class="modal-overlay" *ngIf="showPaymentModal" (click)="closePaymentModal()">
+  <div class="payment-modal" (click)="$event.stopPropagation()">
+
+    <!-- Success State -->
+    <div class="payment-success" *ngIf="paymentSuccess">
+      <div class="success-icon">🎉</div>
+      <h2>Payment Successful!</h2>
+      <p>Order #{{ lastOrderId }} confirmed</p>
+      <p class="success-sub">Redirecting to your orders...</p>
+    </div>
+
+    <!-- Payment Form -->
+    <div *ngIf="!paymentSuccess">
+      <div class="modal-header">
+        <h2>Complete Payment</h2>
+        <button class="modal-close" (click)="closePaymentModal()">✕</button>
+      </div>
+
+      <div class="modal-amount">
+        <span>Total Amount</span>
+        <strong>₹{{ pendingOrderAmount | number:'1.2-2' }}</strong>
+      </div>
+
+      <!-- Payment Method Selection -->
+      <div class="payment-methods">
+        <button class="method-btn" [class.selected]="paymentMethod === 'UPI'" (click)="selectPaymentMethod('UPI')">
+          <span class="method-icon">📱</span>
+          <span>UPI</span>
+        </button>
+        <button class="method-btn" [class.selected]="paymentMethod === 'Card'" (click)="selectPaymentMethod('Card')">
+          <span class="method-icon">💳</span>
+          <span>Card</span>
+        </button>
+        <button class="method-btn" [class.selected]="paymentMethod === 'COD'" (click)="selectPaymentMethod('COD')">
+          <span class="method-icon">💵</span>
+          <span>Cash on Delivery</span>
+        </button>
+      </div>
+
+      <!-- UPI Form -->
+      <div class="payment-form" *ngIf="paymentMethod === 'UPI'">
+        <label>UPI ID</label>
+        <input
+          type="text"
+          [(ngModel)]="upiId"
+          placeholder="yourname@upi"
+          class="pay-input"
+        />
+        <p class="pay-hint">e.g. name@okicici, name@paytm, name@ybl</p>
+      </div>
+
+      <!-- Card Form -->
+      <div class="payment-form" *ngIf="paymentMethod === 'Card'">
+        <label>Card Number</label>
+        <input
+          type="text"
+          [value]="cardNumber"
+          (input)="formatCardNumber($event)"
+          placeholder="1234 5678 9012 3456"
+          class="pay-input"
+          maxlength="19"
+        />
+        <div class="card-row">
+          <div class="card-field">
+            <label>Expiry (MM/YY)</label>
+            <input
+              type="text"
+              [value]="cardExpiry"
+              (input)="formatExpiry($event)"
+              placeholder="MM/YY"
+              class="pay-input"
+              maxlength="5"
+            />
+          </div>
+          <div class="card-field">
+            <label>CVV</label>
+            <input
+              type="password"
+              [(ngModel)]="cardCVV"
+              placeholder="•••"
+              class="pay-input"
+              maxlength="4"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- COD Info -->
+      <div class="payment-form" *ngIf="paymentMethod === 'COD'">
+        <div class="cod-info">
+          <span class="cod-icon">🏠</span>
+          <div>
+            <p class="cod-title">Pay at your doorstep</p>
+            <p class="cod-sub">Keep exact change ready: ₹{{ pendingOrderAmount | number:'1.2-2' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pay Button -->
+      <button
+        class="pay-btn"
+        (click)="confirmPayment()"
+        [disabled]="isProcessingPayment || (!isPaymentFormValid && paymentMethod !== 'COD')">
+        <span *ngIf="isProcessingPayment" class="spinner"></span>
+        <span *ngIf="!isProcessingPayment">
+          {{ paymentMethod === 'COD' ? '✅ Confirm Order' : '🔒 Pay ₹' + (pendingOrderAmount | number:'1.2-2') }}
+        </span>
+        <span *ngIf="isProcessingPayment">Processing...</span>
+      </button>
+
+      <p class="secure-note">🔒 Your payment info is secure and encrypted</p>
+    </div>
+
+  </div>
+</div>
+
